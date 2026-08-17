@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>婚礼邀请函</title>
+  <meta name="theme-color" content="#FAEDDB" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 1. 邀请函主图 + 透明点击热区（按钮已画在主图上） -->
+    <div class="hero">
+      <img class="hero-img" id="heroImg" src="" alt="婚礼邀请函" />
+      <!-- 导航热区 -->
+      <div class="hero-hot" id="hotNav" title="点我导航"></div>
+      <!-- 游戏彩蛋热区 -->
+      <div class="hero-hot" id="hotGame" title="查看游戏彩蛋"></div>
+    </div>
+
+    <!-- 2. 底部三个并列功能按钮 -->
+    <div class="entry-row">
+      <img class="entry-btn" src="/media/btn_travel.jpg" id="btnTravel" alt="出行攻略" />
+      <img class="entry-btn" src="/media/btn_gallery.jpg" id="btnGallery" alt="婚纱照墙" />
+      <img class="entry-btn" src="/media/btn_rsvp.jpg" id="btnRsvp" alt="入住信息" />
+    </div>
+
+    <div class="footer">— 期待与您相见 —</div>
+  </div>
+
+  <!-- A. 进入引导：是否外地来青岛 -->
+  <div class="mask" id="introMask" hidden>
+    <div class="intro">
+      <div class="intro-emoji">🚄✈️</div>
+      <div class="intro-title">您是否从外地来到青岛？</div>
+      <div class="intro-desc">为方便我们为外地来的亲友安排好住宿，麻烦先告诉我们～</div>
+      <div class="intro-btns">
+        <button class="intro-btn primary" id="introYes">是的，我从外地来</button>
+        <button class="intro-btn ghost" id="introNo">不是 / 无需安排</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. 全屏信息收集表单 -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-head">
+      <div class="sheet-title">🖊 入住信息填报</div>
+      <div class="sheet-close" id="sheetClose">暂不填写 ✕</div>
+    </div>
+    <div class="sheet-desc">为了给你更好的安排和体验，也帮我们完善后勤大业，请填写以下信息，感谢配合❤️</div>
+
+    <div class="sheet-body">
+      <div class="field">
+        <div class="label"><span class="req">*</span>您的称呼</div>
+        <input class="input" placeholder="如：张先生 / 李女士" data-key="contactName" />
+      </div>
+      <div class="field">
+        <div class="label"><span class="req">*</span>联系电话</div>
+        <input class="input" type="tel" inputmode="numeric" placeholder="方便我们与您联系" data-key="contactPhone" />
+      </div>
+
+      <div class="field">
+        <div class="label"><span class="req">*</span>预计到达时间</div>
+        <div class="picker-row">
+          <input class="picker" type="date" data-key="arriveDate" />
+          <input class="picker" type="time" data-key="arriveTime" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label">交通方式</div>
+        <div class="chips" id="transportChips"></div>
+      </div>
+      <div class="field" id="trainFlightField" hidden>
+        <div class="label" id="trainFlightLabel">高铁车次（如有）</div>
+        <input class="input" placeholder="如 G1234" data-key="trainFlightNo" />
+      </div>
+
+      <div class="field">
+        <div class="label">入住 / 离店日期</div>
+        <div class="picker-row">
+          <input class="picker" type="date" data-key="checkIn" />
+          <input class="picker" type="date" data-key="checkOut" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label"><span class="req">*</span>期望房型</div>
+        <div class="chips" id="roomChips"></div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <div class="label"><span class="req">*</span>入住人</div>
+          <div class="add-btn" id="addGuest">＋ 添加同住人</div>
+        </div>
+        <div id="guestList"></div>
+      </div>
+
+      <div class="field">
+        <div class="label">留言 / 备注 / 许愿</div>
+        <textarea class="textarea" placeholder="有什么想告诉我们的都可以写在这里～" data-key="remark" maxlength="200"></textarea>
+      </div>
+
+      <button class="submit submit-inline" id="submitBtn">提交入住信息</button>
+      <div class="sheet-bottom-space"></div>
+    </div>
+  </div>
+
+  <!-- 通用文本弹窗 -->
+  <div class="mask" id="popupMask" hidden>
+    <div class="popup">
+      <div class="popup-title" id="popupTitle"></div>
+      <div class="popup-body"><span class="popup-text" id="popupText"></span></div>
+      <div class="popup-close" id="popupClose">知道啦</div>
+    </div>
+  </div>
+
+  <!-- 婚纱照墙（视频） -->
+  <div class="gallery" id="gallery" hidden>
+    <div class="gallery-head">
+      <div class="gallery-back" id="galleryBack">‹ 返回</div>
+      <div class="g-title">🎬 <span id="videoTitle">我们的婚纱视频</span></div>
+      <div class="g-sub">记录我们的美好瞬间 · 点击播放</div>
+    </div>
+    <div class="video-wrap">
+      <video id="weddingVideo" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="footer">— 我们的故事，未完待续 —</div>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

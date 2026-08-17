@@ -1,0 +1,10 @@
+{
+  "name": "wedding-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "婚礼电子邀请函 Web 版（Vercel 部署，从微信小程序迁移）",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "npx serve public"
+  }
+}

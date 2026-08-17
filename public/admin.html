@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>入住信息汇总</title>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", sans-serif; background: #FAEDDB; color: #5b4d3f; margin: 0; padding: 20px; }
+    h1 { color: #b1595c; font-size: 20px; }
+    .bar { display: flex; gap: 8px; margin-bottom: 16px; }
+    input { flex: 1; padding: 10px 12px; border: 2px solid #EBDDC4; border-radius: 10px; background: #FFF8EC; }
+    button { padding: 10px 16px; border: none; border-radius: 10px; background: #d98a8a; color: #fff; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; background: #FFF8EC; border-radius: 10px; overflow: hidden; font-size: 13px; }
+    th, td { border: 1px solid #EBDDC4; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f7dfe0; color: #b1595c; }
+    .muted { color: #a89684; }
+  </style>
+</head>
+<body>
+  <h1>入住信息汇总</h1>
+  <div class="bar">
+    <input id="token" type="password" placeholder="输入管理员口令 (ADMIN_TOKEN)" />
+    <button id="load">加载</button>
+  </div>
+  <div id="status" class="muted"></div>
+  <div id="out"></div>
+  <script>
+    document.getElementById('load').addEventListener('click', function () {
+      var token = document.getElementById('token').value.trim();
+      document.getElementById('status').textContent = '加载中…';
+      fetch('/api/rsvp?token=' + encodeURIComponent(token))
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) { document.getElementById('status').textContent = '失败：' + (res.error || '未授权'); return; }
+          render(res.data || []);
+          document.getElementById('status').textContent = '共 ' + res.count + ' 条';
+        })
+        .catch(function (e) { document.getElementById('status').textContent = '错误：' + e; });
+    });
+    function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+    function render(list) {
+      if (!list.length) { document.getElementById('out').innerHTML = '<p class="muted">暂无数据（可能未配置 KV 存储，数据仅在填写者本地）。</p>'; return; }
+      var cols = ['称呼', '电话', '到达', '交通', '车次/航班', '入住', '离店', '房型', '入住人', '备注', '提交时间'];
+      var html = '<table><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>';
+      list.forEach(function (r) {
+        var guests = (r.guests || []).map(function (g) { return g.name; }).join('、');
+        html += '<tr>' + [
+          r.contactName, r.contactPhone,
+          (r.arriveDate || '') + ' ' + (r.arriveTime || ''),
+          r.transport, r.trainFlightNo,
+          r.checkIn, r.checkOut, r.roomType, guests, r.remark,
+          r.submitAtText || r.serverAt || ''
+        ].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('out').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
